@@ -11,7 +11,7 @@ class CategoryScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final all = ref.watch(storesProvider);
+    final all = ref.watch(visibleStoresProvider);
     final stores =
         category == 'All' ? all : all.where((s) => s.category == category).toList();
 
