@@ -4,9 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import '../../core/theme.dart';
-import '../../core/store_photo.dart';
-import '../location/location_sheet.dart';
-import '../location/location_state.dart';
 import '../../core/utils.dart';
 import '../../data/mock_data.dart';
 import '../../data/models.dart';
@@ -62,23 +59,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     );
   }
 
-  Future<void> _locateMe() async {
-    await ref.read(locationProvider.notifier).locate();
-    if (!mounted) return;
-    final loc = ref.read(locationProvider);
-    if (loc.hasFix && !loc.outOfArea) {
-      _controller.move(LatLng(loc.lat!, loc.lng!), 15);
-    } else {
-      _controller.move(_center, _zoom);
-    }
-    reportLocationResult(context, loc);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final loc = ref.watch(locationProvider);
-    final userPoint = loc.hasFix && !loc.outOfArea ? LatLng(loc.lat!, loc.lng!) : null;
-    final allStores = ref.watch(visibleStoresProvider);
+    final allStores = ref.watch(storesProvider);
     final stores = category == 'All'
         ? allStores
         : allStores.where((s) => s.category == category).toList();
@@ -114,22 +97,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               userAgentPackageName: 'com.example.sisarasa',
             ),
             MarkerLayer(
-              markers: [
-                for (final s in ordered) _marker(s, s.id == selected?.id),
-                if (userPoint != null)
-                  Marker(
-                    point: userPoint,
-                    width: 24,
-                    height: 24,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2563EB),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 3),
-                      ),
-                    ),
-                  ),
-              ],
+              markers: [for (final s in ordered) _marker(s, s.id == selected?.id)],
             ),
             RichAttributionWidget(
               attributions: [TextSourceAttribution('OpenStreetMap contributors')],
@@ -193,7 +161,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           shape: const CircleBorder(),
           child: InkWell(
             customBorder: const CircleBorder(),
-            onTap: _locateMe,
+            onTap: () => _controller.move(_center, _zoom),
             child: const SizedBox(
               width: 44,
               height: 44,
@@ -252,11 +220,8 @@ class _StoreInfoCard extends ConsumerWidget {
               decoration: BoxDecoration(
                   color: Color(store.color),
                   borderRadius: BorderRadius.circular(12)),
-              child: StorePhoto(
-                store: store,
-                emojiSize: 28,
-                radius: BorderRadius.circular(12),
-              ),
+              child: Center(
+                  child: Text(store.emoji, style: const TextStyle(fontSize: 28))),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -270,7 +235,7 @@ class _StoreInfoCard extends ConsumerWidget {
                 Row(children: [
                   const Icon(Icons.star_rounded,
                       size: 16, color: AppColors.accent),
-                  Text(' ${store.ratingLabel} (${store.reviewCount})  ·  ${store.distanceKm} km',
+                  Text(' ${store.rating} (${store.reviewCount})  ·  ${store.distanceKm} km',
                       style: const TextStyle(
                           color: AppColors.textSecondary, fontSize: 13)),
                 ]),
