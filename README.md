@@ -2,7 +2,6 @@
 
 Aplikasi mobile (Flutter) untuk **menyelamatkan makanan sisa**. Toko dan restoran menjual paket makanan layak konsumsi dengan harga lebih murah, pembeli memesan lewat aplikasi lalu mengambilnya di toko dengan kode QR.
 
-> **Status:** prototipe frontend. Seluruh data masih berupa data contoh (mock) di `lib/data/mock_data.dart`. Belum terhubung ke backend.
 
 ## Fitur
 
@@ -96,14 +95,6 @@ lib/
 | Nama paket Dart | `sisarasa` |
 | Application ID Android | `com.example.sisarasa_frontend` |
 | Nama tampilan | SisaRasa |
-
-Application ID masih memakai `com.example`. Ganti ke domain milik sendiri sebelum dirilis ke Play Store atau App Store.
-
-## Rencana
-
-- Hubungkan ke backend (REST API) menggantikan data contoh
-- Autentikasi dan pembayaran sungguhan
-- Ganti Application ID sebelum rilis
 
 ## Lisensi
 
