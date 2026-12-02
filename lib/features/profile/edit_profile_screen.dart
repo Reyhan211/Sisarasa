@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme.dart';
+import '../auth/auth_widgets.dart';
+import '../auth/otp_screen.dart';
 import 'profile_state.dart';
 import 'profile_widgets.dart';
 
@@ -25,6 +27,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _name = TextEditingController(text: p.name);
     _email = TextEditingController(text: p.email);
     _phone = TextEditingController(text: p.phone);
+    _phone.addListener(() => setState(() {}));
   }
 
   @override
@@ -35,36 +38,109 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     super.dispose();
   }
 
+  /// Nomor sudah terisi, tapi belum (atau tidak lagi) terverifikasi.
+  bool _needsVerification(UserProfile saved) {
+    final phone = _phone.text.trim();
+    return phone.isNotEmpty && !(phone == saved.phone && saved.phoneVerified);
+  }
+
   void _save() {
     if (!_form.currentState!.validate()) return;
+    final saved = ref.read(profileProvider);
+    final phone = _phone.text.trim();
+    final verified = !_needsVerification(saved) && phone.isNotEmpty;
+
     ref.read(profileProvider.notifier).save(UserProfile(
           name: _name.text.trim(),
           email: _email.text.trim(),
-          phone: _phone.text.trim(),
+          phone: phone,
+          phoneVerified: verified,
         ));
+
+    if (phone.isNotEmpty && !verified) {
+      // Nomor baru/berubah: lanjut ke kode verifikasi SMS.
+      context.pushReplacement('/verify-phone',
+          extra: VerifyArgs.phone(phone: phone));
+      return;
+    }
     context.pop();
     showSnack(context, 'Profile updated');
   }
 
+  Widget _label(String text, {Widget? trailing}) => Row(children: [
+        Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+        const Spacer(),
+        if (trailing != null) trailing,
+      ]);
+
+  Widget _pill(String text, Color color, {IconData? icon}) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (icon != null) ...[
+            Icon(icon, size: 13, color: color),
+            const SizedBox(width: 4),
+          ],
+          Text(text,
+              style: TextStyle(
+                  fontSize: 11.5, fontWeight: FontWeight.w700, color: color)),
+        ]),
+      );
+
   Widget _field(String label, TextEditingController c,
-      {TextInputType? type,
-      String? Function(String?)? validator,
-      IconData? icon,
-      String? hint}) {
+      {TextInputType? type, String? Function(String?)? validator, IconData? icon}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+        _label(label),
         const SizedBox(height: 8),
         TextFormField(
           controller: c,
           keyboardType: type,
           validator: validator,
-          decoration: InputDecoration(
-            hintText: hint,
-            prefixIcon: icon == null ? null : Icon(icon),
+          decoration: InputDecoration(prefixIcon: icon == null ? null : Icon(icon)),
+        ),
+      ]),
+    );
+  }
+
+  Widget _phoneField(UserProfile saved) {
+    final text = _phone.text.trim();
+    final Widget status;
+    if (text.isEmpty) {
+      status = _pill('Required to order', AppColors.accent);
+    } else if (!_needsVerification(saved)) {
+      status = _pill('Verified', AppColors.success, icon: Icons.check_circle);
+    } else {
+      status = _pill('Not verified', AppColors.accent);
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _label('Phone number', trailing: status),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: _phone,
+          keyboardType: TextInputType.phone,
+          validator: (v) {
+            final s = v?.trim() ?? '';
+            if (s.isEmpty) return null;
+            return isValidPhone(s) ? null : 'Enter a valid mobile number (08xx...)';
+          },
+          decoration: const InputDecoration(
+            hintText: '08xx xxxx xxxx',
+            hintStyle: TextStyle(color: AppColors.textSecondary),
+            prefixIcon: Icon(Icons.phone_outlined),
           ),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          "We'll send a 6-digit SMS code to verify it. A verified number is required to place orders.",
+          style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
         ),
       ]),
     );
@@ -72,10 +148,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final initial = ref.watch(profileProvider).initial;
+    final saved = ref.watch(profileProvider);
     return SubPage(
       title: 'Edit profile',
-      bottom: ElevatedButton(onPressed: _save, child: const Text('Save changes')),
+      bottom: ElevatedButton(
+        onPressed: _save,
+        child: Text(_needsVerification(saved) ? 'Save & verify phone' : 'Save changes'),
+      ),
       children: [
         const SizedBox(height: 8),
         Center(
@@ -86,13 +165,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               alignment: Alignment.center,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFF10B981), AppColors.primary],
-                ),
+                color: AppColors.primary,
               ),
-              child: Text(initial,
+              child: Text(saved.initial,
                   style: const TextStyle(
                       fontSize: 38, fontWeight: FontWeight.w800, color: Colors.white)),
             ),
@@ -126,23 +201,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             _field('Email', _email,
                 icon: Icons.mail_outline,
                 type: TextInputType.emailAddress,
-                validator: (v) {
-                  final s = v?.trim() ?? '';
-                  return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s)
-                      ? null
-                      : 'Enter a valid email';
-                }),
-            _field('Phone number', _phone,
-                icon: Icons.phone_outlined,
-                type: TextInputType.phone,
-                hint: '08xx xxxx xxxx',
-                validator: (v) {
-                  final s = v?.trim() ?? '';
-                  if (s.isEmpty) return null;
-                  return RegExp(r'^[0-9+\s-]{8,16}$').hasMatch(s)
-                      ? null
-                      : 'Enter a valid phone number';
-                }),
+                validator: (v) =>
+                    emailRegex.hasMatch(v?.trim() ?? '') ? null : 'Enter a valid email'),
+            _phoneField(saved),
           ]),
         ),
       ],
