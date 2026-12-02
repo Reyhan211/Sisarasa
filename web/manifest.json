@@ -1,6 +1,6 @@
 {
-    "name": "sisarasa_frondend",
-    "short_name": "sisarasa_frondend",
+    "name": "sisarasa_frontend",
+    "short_name": "sisarasa_frontend",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
