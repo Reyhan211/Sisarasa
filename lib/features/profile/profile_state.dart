@@ -1,21 +1,39 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/reminders.dart';
 
 /// Data profil pengguna (sementara disimpan di memori; nanti sambungkan ke API).
 class UserProfile {
   final String name;
   final String email;
   final String phone;
+  final bool phoneVerified;
 
-  const UserProfile({required this.name, required this.email, this.phone = ''});
+  const UserProfile({
+    required this.name,
+    required this.email,
+    this.phone = '',
+    this.phoneVerified = false,
+  });
 
-  UserProfile copyWith({String? name, String? email, String? phone}) =>
+  UserProfile copyWith(
+          {String? name, String? email, String? phone, bool? phoneVerified}) =>
       UserProfile(
         name: name ?? this.name,
         email: email ?? this.email,
         phone: phone ?? this.phone,
+        phoneVerified: phoneVerified ?? this.phoneVerified,
       );
 
   String get initial => name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase();
+
+  /// Syarat untuk memesan: nomor HP terisi dan sudah diverifikasi lewat kode.
+  bool get canOrder => phone.isNotEmpty && phoneVerified;
+}
+
+/// Nomor HP seluler Indonesia: 08xx..., 628xx..., atau +628xx... (spasi/strip diabaikan).
+bool isValidPhone(String raw) {
+  final s = raw.replaceAll(RegExp(r'[\s-]'), '');
+  return RegExp(r'^(\+62|62|0)8[1-9][0-9]{7,10}$').hasMatch(s);
 }
 
 class ProfileNotifier extends Notifier<UserProfile> {
@@ -104,8 +122,17 @@ class SettingsNotifier extends Notifier<AppSettings> {
         defaultAddressId: 'a1',
       );
 
-  void setNotification(String key, bool value) =>
-      state = state.copyWith(notifications: {...state.notifications, key: value});
+  void setNotification(String key, bool value) {
+    state = state.copyWith(notifications: {...state.notifications, key: value});
+    if (key == 'pickup') {
+      // Mematikan pengingat membatalkan semua notifikasi terjadwal; menyalakan meminta izin.
+      if (value) {
+        Reminders.requestPermission();
+      } else {
+        Reminders.cancelAll();
+      }
+    }
+  }
 
   void setRadius(double km) => state = state.copyWith(radiusKm: km);
 
