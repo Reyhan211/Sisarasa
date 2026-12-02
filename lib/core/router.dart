@@ -11,6 +11,13 @@ import '../features/map/map_screen.dart';
 import '../features/order/checkout_screen.dart';
 import '../features/order/order_detail_screen.dart';
 import '../features/order/orders_screen.dart';
+import '../features/profile/about_screen.dart';
+import '../features/profile/addresses_screen.dart';
+import '../features/profile/edit_profile_screen.dart';
+import '../features/profile/food_preferences_screen.dart';
+import '../features/profile/help_screen.dart';
+import '../features/profile/notification_settings_screen.dart';
+import '../features/profile/payment_methods_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/shell/main_shell.dart';
 import '../features/store/store_detail_screen.dart';
@@ -53,6 +60,17 @@ final router = GoRouter(
       path: '/store/:id',
       builder: (c, s) => StoreDetailScreen(storeId: s.pathParameters['id']!),
     ),
+    GoRoute(path: '/profile/edit', builder: (c, s) => const EditProfileScreen()),
+    GoRoute(
+        path: '/profile/notifications',
+        builder: (c, s) => const NotificationSettingsScreen()),
+    GoRoute(path: '/profile/addresses', builder: (c, s) => const AddressesScreen()),
+    GoRoute(path: '/profile/payment', builder: (c, s) => const PaymentMethodsScreen()),
+    GoRoute(
+        path: '/profile/preferences',
+        builder: (c, s) => const FoodPreferencesScreen()),
+    GoRoute(path: '/profile/help', builder: (c, s) => const HelpScreen()),
+    GoRoute(path: '/profile/about', builder: (c, s) => const AboutScreen()),
     GoRoute(path: '/cart', builder: (c, s) => const CartScreen()),
     GoRoute(path: '/checkout', builder: (c, s) => const CheckoutScreen()),
     GoRoute(
