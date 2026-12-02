@@ -13,11 +13,23 @@ class HelpScreen extends StatelessWidget {
     ),
     (
       'What if I miss the pickup time?',
-      'Orders must be collected within the pickup window shown on the package. Missed orders expire and are not refundable, so set a pickup reminder in Notifications.'
+      'Orders must be collected before the pickup window ends. Missed orders expire automatically and are not refundable, so keep Pickup reminders on in Notifications.'
     ),
     (
       'Can I cancel an order?',
-      'Because surplus food is prepared for you right away, paid orders cannot be cancelled. Contact support if the store could not fulfil your order.'
+      'Yes, within 10 minutes of paying: open Orders, choose your order, then tap Cancel order and your payment is refunded. After that the food is already set aside for you, so the order cannot be cancelled.'
+    ),
+    (
+      'How do I sell my food on SisaRasa?',
+      'Open Account and tap Become a vendor. Fill in your store details and submit. Once the team approves it, you can add packages, set prices and pickup times, and manage orders from the Vendor dashboard.'
+    ),
+    (
+      'How do you make sure vendors are real?',
+      'Every vendor is verified before going live: we check their KTP with a live selfie, their NIB and business details, a storefront photo, and that payouts go to a bank account in their own name. Payments are released only after pickup is confirmed. If something looks suspicious, tap Report this store on the store page.'
+    ),
+    (
+      'How do I report a problem with an order?',
+      'Open the order in Orders and tap Report a problem. Pick a reason, add details if you like, and our team will get back to you within 24 hours.'
     ),
     (
       'Which payment methods are supported?',
