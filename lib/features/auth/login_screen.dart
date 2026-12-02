@@ -25,7 +25,7 @@ class LoginScreen extends StatelessWidget {
             const Text('SisaRasa',
                 style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            const Text('Selamatkan makanan, hemat pengeluaran.',
+            const Text('Rescue food, save money.',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 16)),
             const SizedBox(height: 40),
             const TextField(
@@ -37,16 +37,16 @@ class LoginScreen extends StatelessWidget {
             const TextField(
               obscureText: true,
               decoration: InputDecoration(
-                  hintText: 'Kata sandi', prefixIcon: Icon(Icons.lock_outline)),
+                  hintText: 'Password', prefixIcon: Icon(Icons.lock_outline)),
             ),
             const SizedBox(height: 24),
-            // TODO: sambungkan ke API login (Laravel Sanctum)
+            // TODO: connect to the login API (Laravel Sanctum)
             ElevatedButton(
-                onPressed: () => context.go('/home'), child: const Text('Masuk')),
+                onPressed: () => context.go('/home'), child: const Text('Sign in')),
             const SizedBox(height: 12),
             TextButton(
                 onPressed: () => context.go('/home'),
-                child: const Text('Belum punya akun? Daftar')),
+                child: const Text("Don't have an account? Sign up")),
           ],
         ),
       ),
