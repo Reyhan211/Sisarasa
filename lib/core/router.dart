@@ -1,3 +1,4 @@
+import '../features/map/map_screen.dart';
 import 'package:go_router/go_router.dart';
 import '../features/auth/login_screen.dart';
 import '../features/favorites/favorites_screen.dart';
