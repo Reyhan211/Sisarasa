@@ -95,50 +95,69 @@ class AddressesScreen extends ConsumerWidget {
   }
 
   void _addSheet(BuildContext context, SettingsNotifier notifier) {
-    final label = TextEditingController();
-    final detail = TextEditingController();
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       backgroundColor: Colors.white,
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(
-            20, 0, 20, MediaQuery.viewInsetsOf(ctx).bottom + 20),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Align(
-            alignment: Alignment.centerLeft,
-            child: Text('New address',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: label,
-            textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-                hintText: 'Label (e.g. Home, Office)',
-                prefixIcon: Icon(Icons.label_outline)),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: detail,
-            decoration: const InputDecoration(
-                hintText: 'Full address', prefixIcon: Icon(Icons.place_outlined)),
-          ),
-          const SizedBox(height: 20),
-          ElevatedButton(
-            onPressed: () {
-              if (label.text.trim().isEmpty || detail.text.trim().isEmpty) return;
-              notifier.addAddress(label.text.trim(), detail.text.trim());
-              Navigator.pop(ctx);
-            },
-            child: const Text('Save address'),
-          ),
-        ]),
-      ),
-    ).whenComplete(() {
-      label.dispose();
-      detail.dispose();
-    });
+      builder: (_) => _AddAddressSheet(notifier: notifier),
+    );
+  }
+}
+
+/// Sheet tambah alamat. Controller dimiliki dan di-dispose oleh State-nya sendiri.
+class _AddAddressSheet extends StatefulWidget {
+  final SettingsNotifier notifier;
+  const _AddAddressSheet({required this.notifier});
+
+  @override
+  State<_AddAddressSheet> createState() => _AddAddressSheetState();
+}
+
+class _AddAddressSheetState extends State<_AddAddressSheet> {
+  final _label = TextEditingController();
+  final _detail = TextEditingController();
+
+  @override
+  void dispose() {
+    _label.dispose();
+    _detail.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    if (_label.text.trim().isEmpty || _detail.text.trim().isEmpty) return;
+    widget.notifier.addAddress(_label.text.trim(), _detail.text.trim());
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.viewInsetsOf(context).bottom + 20),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: Text('New address',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _label,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(
+              hintText: 'Label (e.g. Home, Office)',
+              prefixIcon: Icon(Icons.label_outline)),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _detail,
+          decoration: const InputDecoration(
+              hintText: 'Full address', prefixIcon: Icon(Icons.place_outlined)),
+        ),
+        const SizedBox(height: 20),
+        ElevatedButton(onPressed: _save, child: const Text('Save address')),
+      ]),
+    );
   }
 }
