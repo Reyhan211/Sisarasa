@@ -11,7 +11,7 @@ class CategoriesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final stores = ref.watch(storesProvider);
+    final stores = ref.watch(visibleStoresProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('All Categories')),
