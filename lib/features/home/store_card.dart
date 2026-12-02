@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme.dart';
+import '../../core/store_photo.dart';
 import '../../core/utils.dart';
 import '../../data/models.dart';
 import '../../providers.dart';
@@ -26,7 +27,7 @@ class StoreCard extends ConsumerWidget {
         margin: EdgeInsets.only(bottom: compact ? 0 : 16),
         decoration: cardDecoration(),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // TODO: replace with Image.network(store photo) when the API is ready
+          // Foto: taruh file di assets/images/stores/<id>.jpg (lihat README di folder itu)
           Container(
             height: compact ? 110 : 140,
             decoration: BoxDecoration(
@@ -35,9 +36,13 @@ class StoreCard extends ConsumerWidget {
                   const BorderRadius.vertical(top: Radius.circular(16)),
             ),
             child: Stack(children: [
-              Center(
-                  child: Text(store.emoji,
-                      style: TextStyle(fontSize: compact ? 48 : 64))),
+              Positioned.fill(
+                child: StorePhoto(
+                  store: store,
+                  emojiSize: compact ? 48 : 64,
+                  radius: const BorderRadius.vertical(top: Radius.circular(16)),
+                ),
+              ),
               Positioned(
                 top: 10,
                 left: 10,
@@ -81,7 +86,7 @@ class StoreCard extends ConsumerWidget {
               const SizedBox(height: 4),
               Row(children: [
                 const Icon(Icons.star_rounded, size: 18, color: AppColors.accent),
-                Text(' ${store.rating} (${store.reviewCount})  ·  ${store.distanceKm} km',
+                Text(' ${store.ratingLabel} (${store.reviewCount})  ·  ${store.distanceKm} km',
                     style: const TextStyle(color: AppColors.textSecondary)),
               ]),
               if (!compact) ...[
