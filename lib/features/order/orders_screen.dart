@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme.dart';
+import '../../core/store_photo.dart';
 import '../../core/utils.dart';
 import '../../data/models.dart';
 import '../../providers.dart';
@@ -11,7 +12,7 @@ class OrdersScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final orders = ref.watch(ordersProvider);
+    final orders = ref.watch(myOrdersProvider);
     final active = orders.where((o) => o.status == OrderStatus.paid).toList();
     final history = orders.where((o) => o.status != OrderStatus.paid).toList();
 
@@ -72,8 +73,11 @@ class _OrderList extends StatelessWidget {
                 decoration: BoxDecoration(
                     color: Color(o.store.color),
                     borderRadius: BorderRadius.circular(12)),
-                child: Center(
-                    child: Text(o.store.emoji, style: const TextStyle(fontSize: 26))),
+                child: StorePhoto(
+                  store: o.store,
+                  emojiSize: 26,
+                  radius: BorderRadius.circular(12),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -105,6 +109,7 @@ class StatusChip extends StatelessWidget {
       OrderStatus.paid => ('Ready for pickup', AppColors.accent),
       OrderStatus.completed => ('Completed', AppColors.success),
       OrderStatus.expired => ('Expired', AppColors.error),
+      OrderStatus.cancelled => ('Cancelled', AppColors.textSecondary),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
