@@ -12,7 +12,7 @@ class SectionScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final stores = section.apply(ref.watch(storesProvider));
+    final stores = section.apply(ref.watch(visibleStoresProvider));
 
     return Scaffold(
       appBar: AppBar(title: Text(section.title)),
