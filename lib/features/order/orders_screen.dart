@@ -12,8 +12,8 @@ class OrdersScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final orders = ref.watch(ordersProvider);
-    final active = orders.where((o) => o.status == OrderStatus.dibayar).toList();
-    final history = orders.where((o) => o.status != OrderStatus.dibayar).toList();
+    final active = orders.where((o) => o.status == OrderStatus.paid).toList();
+    final history = orders.where((o) => o.status != OrderStatus.paid).toList();
 
     return DefaultTabController(
       length: 2,
@@ -23,18 +23,18 @@ class OrdersScreen extends ConsumerWidget {
             padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
             child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Pesanan',
+                child: Text('Orders',
                     style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800))),
           ),
           const TabBar(
             labelColor: AppColors.primary,
             indicatorColor: AppColors.primary,
-            tabs: [Tab(text: 'Aktif'), Tab(text: 'Riwayat')],
+            tabs: [Tab(text: 'Active'), Tab(text: 'History')],
           ),
           Expanded(
             child: TabBarView(children: [
-              _OrderList(orders: active, empty: 'Belum ada pesanan aktif'),
-              _OrderList(orders: history, empty: 'Belum ada riwayat'),
+              _OrderList(orders: active, empty: 'No active orders'),
+              _OrderList(orders: history, empty: 'No order history yet'),
             ]),
           ),
         ]),
@@ -102,9 +102,9 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, color) = switch (status) {
-      OrderStatus.dibayar => ('Siap diambil', AppColors.accent),
-      OrderStatus.selesai => ('Selesai', AppColors.success),
-      OrderStatus.kedaluwarsa => ('Kedaluwarsa', AppColors.error),
+      OrderStatus.paid => ('Ready for pickup', AppColors.accent),
+      OrderStatus.completed => ('Completed', AppColors.success),
+      OrderStatus.expired => ('Expired', AppColors.error),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
