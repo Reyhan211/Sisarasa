@@ -15,11 +15,11 @@ class OrderDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final order = ref.watch(ordersProvider).firstWhere((o) => o.id == orderId);
-    final isActive = order.status == OrderStatus.dibayar;
+    final isActive = order.status == OrderStatus.paid;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Detail Pesanan'),
+        title: const Text('Order Details'),
         leading: IconButton(
             icon: const Icon(Icons.close), onPressed: () => context.go('/orders')),
       ),
@@ -34,11 +34,11 @@ class OrderDetailScreen extends ConsumerWidget {
               QrImageView(data: order.code, size: 220)
             else
               Icon(
-                order.status == OrderStatus.selesai
+                order.status == OrderStatus.completed
                     ? Icons.check_circle
                     : Icons.timer_off,
                 size: 120,
-                color: order.status == OrderStatus.selesai
+                color: order.status == OrderStatus.completed
                     ? AppColors.success
                     : AppColors.error,
               ),
@@ -48,7 +48,7 @@ class OrderDetailScreen extends ConsumerWidget {
                     fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: 1.5)),
             if (isActive) ...[
               const SizedBox(height: 4),
-              const Text('Tunjukkan QR ini ke kasir toko',
+              const Text('Show this QR code to the store cashier',
                   style: TextStyle(color: AppColors.textSecondary)),
             ],
           ]),
@@ -64,21 +64,21 @@ class OrderDetailScreen extends ConsumerWidget {
             Text(order.store.address,
                 style: const TextStyle(color: AppColors.textSecondary)),
             const Divider(height: 24),
-            _row('Paket', '${order.package.name} ×${order.qty}'),
-            _row('Batas ambil', 'Hari ini, ${order.package.pickupLabel}'),
-            _row('Pembayaran', order.method),
+            _row('Package', '${order.package.name} ×${order.qty}'),
+            _row('Pickup time', 'Today, ${order.package.pickupLabel}'),
+            _row('Payment', order.method),
             _row('Total', rupiah(order.total)),
           ]),
         ),
         if (isActive) ...[
           const SizedBox(height: 24),
-          // Tombol demo: di aplikasi nyata status diubah oleh toko saat scan QR.
+          // Demo button: in the real app the store changes the status after scanning the QR.
           OutlinedButton.icon(
             onPressed: () => ref
                 .read(ordersProvider.notifier)
-                .setStatus(order.id, OrderStatus.selesai),
+                .setStatus(order.id, OrderStatus.completed),
             icon: const Icon(Icons.qr_code_scanner),
-            label: const Text('Simulasi: toko scan QR'),
+            label: const Text('Simulate: store scans QR'),
           ),
         ],
       ]),
