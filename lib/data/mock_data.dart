@@ -15,6 +15,8 @@ const storeCategories = [
 List<Store> mockStores() => [
       Store(
         id: 's1',
+        phone: '081234500001',
+        diets: const {'Halal', 'Vegetarian'},
         name: 'Roti Kita Bakery',
         category: 'Bread',
         address: 'Jl. Raya Gubeng No. 12, Surabaya',
@@ -54,6 +56,8 @@ List<Store> mockStores() => [
       ),
       Store(
         id: 's2',
+        phone: '081234500002',
+        diets: const {'Halal', 'Vegetarian', 'No seafood'},
         name: 'Kopi Senja Cafe',
         category: 'Drinks',
         address: 'Jl. Biliton No. 7, Surabaya',
@@ -80,6 +84,8 @@ List<Store> mockStores() => [
       ),
       Store(
         id: 's3',
+        phone: '081234500003',
+        diets: const {'Halal'},
         name: 'Warung Nasi Bu Tini',
         category: 'Rice',
         address: 'Jl. Kertajaya No. 45, Surabaya',
@@ -106,6 +112,8 @@ List<Store> mockStores() => [
       ),
       Store(
         id: 's4',
+        phone: '081234500004',
+        diets: const {'Halal', 'Vegetarian', 'No seafood'},
         name: 'Sweet Crumb Patisserie',
         category: 'Cakes',
         address: 'Jl. Dharmahusada No. 3, Surabaya',
@@ -132,6 +140,8 @@ List<Store> mockStores() => [
       ),
       Store(
         id: 's5',
+        phone: '081234500005',
+        diets: const {'Halal'},
         name: 'Mie Pak Eko',
         category: 'Noodles',
         address: 'Jl. Manyar No. 21, Surabaya',
@@ -159,6 +169,8 @@ List<Store> mockStores() => [
 
       Store(
         id: 's6',
+        phone: '081234500006',
+        diets: const {'Halal'},
         name: 'Burger Corner',
         category: 'Fast Food',
         address: 'Jl. Mulyorejo No. 18, Surabaya',
@@ -185,6 +197,8 @@ List<Store> mockStores() => [
       ),
       Store(
         id: 's7',
+        phone: '081234500007',
+        diets: const {'Halal', 'Vegetarian', 'Vegan', 'No seafood', 'No dairy', 'Low sugar'},
         name: 'Green Bowl Salad',
         category: 'Healthy',
         address: 'Jl. Raya Darmo No. 55, Surabaya',
@@ -211,6 +225,8 @@ List<Store> mockStores() => [
       ),
       Store(
         id: 's8',
+        phone: '081234500008',
+        diets: const {'Halal', 'Vegetarian', 'No seafood'},
         name: 'Cemilan Mbak Rina',
         category: 'Snacks',
         address: 'Jl. Ngagel Jaya No. 9, Surabaya',
