@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Font utama aplikasi (file ada di assets/fonts).
-const appFontFamily = 'PlusJakartaSans';
-
 class AppColors {
   static const primary = Color(0xFF047857);
   static const primaryTint = Color(0xFFD1FAE5);
@@ -21,11 +18,7 @@ ThemeData buildTheme() {
     secondary: AppColors.accent,
     error: AppColors.error,
   );
-  final base = ThemeData(
-    useMaterial3: true,
-    colorScheme: scheme,
-    fontFamily: appFontFamily,
-  );
+  final base = ThemeData(useMaterial3: true, colorScheme: scheme);
   final outline = OutlineInputBorder(
     borderRadius: BorderRadius.circular(12),
     borderSide: const BorderSide(color: AppColors.border),
@@ -40,7 +33,6 @@ ThemeData buildTheme() {
       scrolledUnderElevation: 0,
       foregroundColor: AppColors.text,
       titleTextStyle: TextStyle(
-        fontFamily: appFontFamily,
         fontSize: 22,
         fontWeight: FontWeight.w800,
         color: AppColors.text,
@@ -52,8 +44,7 @@ ThemeData buildTheme() {
         foregroundColor: Colors.white,
         minimumSize: const Size.fromHeight(52),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: const TextStyle(
-            fontFamily: appFontFamily, fontWeight: FontWeight.w700, fontSize: 16),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
