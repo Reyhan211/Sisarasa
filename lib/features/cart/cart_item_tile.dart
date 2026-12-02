@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme.dart';
+import '../../core/store_photo.dart';
 import '../../core/utils.dart';
 import '../../data/models.dart';
 import '../../providers.dart';
@@ -33,15 +34,17 @@ class CartItemTile extends ConsumerWidget {
               borderRadius: BorderRadius.circular(12),
             ),
       child: Row(children: [
-        // TODO: replace with Image.network(package photo) when the API is ready
         Container(
           width: 64,
           height: 64,
           decoration: BoxDecoration(
               color: Color(item.store.color),
               borderRadius: BorderRadius.circular(12)),
-          child: Center(
-              child: Text(item.store.emoji, style: const TextStyle(fontSize: 32))),
+          child: StorePhoto(
+            store: item.store,
+            emojiSize: 32,
+            radius: BorderRadius.circular(12),
+          ),
         ),
         const SizedBox(width: 12),
         Expanded(
