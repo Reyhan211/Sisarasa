@@ -17,7 +17,7 @@ class ProfileScreen extends StatelessWidget {
 
     return SafeArea(
       child: ListView(padding: const EdgeInsets.all(20), children: [
-        const Text('Akun',
+        const Text('Account',
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
         const SizedBox(height: 20),
         Row(children: [
@@ -28,7 +28,7 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(width: 16),
           const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Pengguna SisaRasa',
+            Text('SisaRasa User',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
             Text('user@email.com', style: TextStyle(color: AppColors.textSecondary)),
           ]),
@@ -37,10 +37,10 @@ class ProfileScreen extends StatelessWidget {
         Container(
           decoration: cardDecoration(),
           child: Column(children: [
-            item(Icons.edit_outlined, 'Ubah profil'),
-            item(Icons.notifications_none, 'Notifikasi'),
-            item(Icons.help_outline, 'Bantuan'),
-            item(Icons.logout, 'Keluar',
+            item(Icons.edit_outlined, 'Edit profile'),
+            item(Icons.notifications_none, 'Notifications'),
+            item(Icons.help_outline, 'Help'),
+            item(Icons.logout, 'Log out',
                 color: AppColors.error, onTap: () => context.go('/login')),
           ]),
         ),
