@@ -1,8 +1,13 @@
-import '../features/map/map_screen.dart';
 import 'package:go_router/go_router.dart';
+import '../data/sections.dart';
 import '../features/auth/login_screen.dart';
+import '../features/cart/cart_screen.dart';
 import '../features/favorites/favorites_screen.dart';
+import '../features/home/categories_screen.dart';
+import '../features/home/category_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/home/section_screen.dart';
+import '../features/map/map_screen.dart';
 import '../features/order/checkout_screen.dart';
 import '../features/order/order_detail_screen.dart';
 import '../features/order/orders_screen.dart';
@@ -16,7 +21,7 @@ final router = GoRouter(
     GoRoute(path: '/login', builder: (c, s) => const LoginScreen()),
     StatefulShellRoute.indexedStack(
       builder: (c, s, shell) => MainShell(shell: shell),
-            branches: [
+      branches: [
         StatefulShellBranch(routes: [
           GoRoute(path: '/home', builder: (c, s) => const HomeScreen()),
         ]),
@@ -34,18 +39,22 @@ final router = GoRouter(
         ]),
       ],
     ),
+    GoRoute(path: '/categories', builder: (c, s) => const CategoriesScreen()),
+    GoRoute(
+      path: '/category/:name',
+      builder: (c, s) => CategoryScreen(category: s.pathParameters['name']!),
+    ),
+    GoRoute(
+      path: '/section/:type',
+      builder: (c, s) => SectionScreen(
+          section: StoreSection.values.byName(s.pathParameters['type']!)),
+    ),
     GoRoute(
       path: '/store/:id',
       builder: (c, s) => StoreDetailScreen(storeId: s.pathParameters['id']!),
     ),
-    GoRoute(
-      path: '/checkout/:storeId/:packageId',
-      builder: (c, s) => CheckoutScreen(
-        storeId: s.pathParameters['storeId']!,
-        packageId: s.pathParameters['packageId']!,
-        qty: int.tryParse(s.uri.queryParameters['qty'] ?? '1') ?? 1,
-      ),
-    ),
+    GoRoute(path: '/cart', builder: (c, s) => const CartScreen()),
+    GoRoute(path: '/checkout', builder: (c, s) => const CheckoutScreen()),
     GoRoute(
       path: '/order/:id',
       builder: (c, s) => OrderDetailScreen(orderId: s.pathParameters['id']!),
