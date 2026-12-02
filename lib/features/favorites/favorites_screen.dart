@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme.dart';
+import '../../core/store_photo.dart';
 import '../../core/utils.dart';
 import '../../data/models.dart';
 import '../../providers.dart';
@@ -28,22 +29,6 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
     ));
   }
 
-  /// Paket favorit yang masih tersedia dan jam ambilnya paling cepat berakhir hari ini.
-  ({Store store, FoodPackage pkg})? _endingSoon(List<Store> favorites) {
-    final now = DateTime.now();
-    final nowMin = now.hour * 60 + now.minute;
-    ({Store store, FoodPackage pkg})? best;
-    for (final s in favorites) {
-      for (final p in s.packages) {
-        if (p.stock <= 0 || p.pickupEndMinutes <= nowMin) continue;
-        if (best == null || p.pickupEndMinutes < best.pkg.pickupEndMinutes) {
-          best = (store: s, pkg: p);
-        }
-      }
-    }
-    return best;
-  }
-
   @override
   Widget build(BuildContext context) {
     final favIds = ref.watch(favoritesProvider);
@@ -52,8 +37,6 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
     final shown =
         onlyAvailable ? favorites.where((s) => s.totalStock > 0).toList() : favorites;
 
-    final endingSoon = _endingSoon(favorites);
-
     final suggestions = all.where((s) => !favIds.contains(s.id)).toList()
       ..sort((a, b) => b.rating.compareTo(a.rating));
 
@@ -61,17 +44,18 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
       child: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 16, 20, 4),
-            child: Text('Favorites',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Favorites',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 2),
+              Text(
+                '${favorites.length} saved ${favorites.length == 1 ? 'store' : 'stores'}',
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+            ]),
           ),
-          if (endingSoon != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: _EndingSoonBanner(
-                  store: endingSoon.store, pkg: endingSoon.pkg),
-            ),
           if (favorites.isEmpty)
             _EmptyState(onExplore: () => context.go('/home'))
           else ...[
@@ -166,7 +150,6 @@ class _FavoriteTile extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: cardDecoration(),
         child: Row(children: [
-          // TODO: replace with Image.network(store photo) when the API is ready
           Container(
             width: 92,
             height: 92,
@@ -174,8 +157,13 @@ class _FavoriteTile extends StatelessWidget {
                 color: Color(store.color),
                 borderRadius: BorderRadius.circular(14)),
             child: Stack(children: [
-              Center(
-                  child: Text(store.emoji, style: const TextStyle(fontSize: 42))),
+              Positioned.fill(
+                child: StorePhoto(
+                  store: store,
+                  emojiSize: 42,
+                  radius: BorderRadius.circular(14),
+                ),
+              ),
               Positioned(
                 left: 6,
                 bottom: 6,
@@ -220,7 +208,7 @@ class _FavoriteTile extends StatelessWidget {
               const SizedBox(height: 2),
               Row(children: [
                 const Icon(Icons.star_rounded, size: 16, color: AppColors.accent),
-                Text(' ${store.rating} (${store.reviewCount})  ·  ${store.distanceKm} km',
+                Text(' ${store.ratingLabel} (${store.reviewCount})  ·  ${store.distanceKm} km',
                     style: const TextStyle(
                         color: AppColors.textSecondary, fontSize: 13)),
               ]),
@@ -298,79 +286,6 @@ class _EmptyState extends StatelessWidget {
           width: 200,
           child: ElevatedButton(
               onPressed: onExplore, child: const Text('Explore stores')),
-        ),
-      ]),
-    );
-  }
-}
-
-/// Banner di atas daftar favorit: toko favorit yang jam ambilnya paling cepat berakhir.
-class _EndingSoonBanner extends StatelessWidget {
-  final Store store;
-  final FoodPackage pkg;
-  const _EndingSoonBanner({required this.store, required this.pkg});
-
-  static String _fmt(int minutes) {
-    final h = minutes ~/ 60;
-    final m = minutes % 60;
-    if (h == 0) return '$m min';
-    return m == 0 ? '${h}h' : '${h}h ${m}m';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final nowMin = now.hour * 60 + now.minute;
-    final left = pkg.pickupEndMinutes - nowMin;
-    final opened = nowMin >= pkg.pickupStartMinutes;
-    final urgent = left <= 120;
-
-    final bg = urgent ? const Color(0xFFFFEDD5) : AppColors.primaryTint;
-    final accent = urgent ? AppColors.accent : AppColors.primary;
-    final textColor = urgent ? const Color(0xFFC2410C) : AppColors.primary;
-    final label = urgent ? 'Ending soon' : "Today's pickup";
-    final detail = opened
-        ? 'Pickup ends in ${_fmt(left)}'
-        : 'Pickup opens at ${pkg.pickupStart}';
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration:
-          BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
-      child: Row(children: [
-        CircleAvatar(
-          radius: 22,
-          backgroundColor: accent,
-          child: Icon(urgent ? Icons.timer_outlined : Icons.schedule,
-              color: Colors.white),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label,
-                style: TextStyle(
-                    color: textColor, fontSize: 12, fontWeight: FontWeight.w800)),
-            Text(store.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w800)),
-            Text('$detail  ·  ${pkg.pickupLabel}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    color: AppColors.textSecondary, fontSize: 12)),
-          ]),
-        ),
-        const SizedBox(width: 8),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            minimumSize: const Size(0, 36),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            textStyle:
-                const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-          ),
-          onPressed: () => context.push('/store/${store.id}'),
-          child: const Text('Order'),
         ),
       ]),
     );
