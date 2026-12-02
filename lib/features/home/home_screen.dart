@@ -9,6 +9,10 @@ import '../../data/sections.dart';
 import '../../data/store_filter.dart';
 import 'filter_sheet.dart';
 import '../../providers.dart';
+import '../location/location_sheet.dart';
+import '../location/location_state.dart';
+import '../notifications/notifications_screen.dart';
+import '../profile/profile_state.dart';
 import 'store_card.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -20,8 +24,12 @@ class HomeScreen extends ConsumerWidget {
     final allStores = ref.watch(storesProvider);
     final filter = ref.watch(filterProvider);
     final cartCount = ref.watch(cartCountProvider);
+    final settings = ref.watch(settingsProvider);
+    final loc = ref.watch(locationProvider);
+    final usingGps = loc.hasFix && !loc.outOfArea;
     final query = ref.watch(searchQueryProvider);
     final resultsMode = filter.isActive || query.isNotEmpty;
+    final showList = resultsMode || stores.isEmpty;
     final maxDiscount = allStores.isEmpty
         ? 0
         : allStores.map((s) => s.maxDiscount).reduce((a, b) => a > b ? a : b);
@@ -34,20 +42,40 @@ class HomeScreen extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
             child: Row(children: [
-              const Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Location',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
-                  SizedBox(height: 2),
-                  Row(children: [
-                    Icon(Icons.location_on, color: AppColors.primary, size: 20),
-                    SizedBox(width: 4),
-                    Text('Surabaya, Gubeng',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                    Icon(Icons.keyboard_arrow_down, size: 20),
-                  ]),
-                ]),
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => showLocationSheet(context),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const Text('Location',
+                          style: TextStyle(
+                              color: AppColors.textSecondary, fontSize: 13)),
+                      const SizedBox(height: 2),
+                      Row(children: [
+                        Icon(usingGps ? Icons.my_location : Icons.location_on,
+                            color: AppColors.primary, size: 20),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            usingGps
+                                ? 'Current location'
+                                : (settings.defaultAddress?.detail ?? 'Set your location'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        const Icon(Icons.keyboard_arrow_down, size: 20),
+                      ]),
+                    ]),
+                  ),
+                ),
               ),
+              const NotificationBell(),
+              const SizedBox(width: 8),
               Container(
                 width: 44,
                 height: 44,
@@ -136,7 +164,44 @@ class HomeScreen extends ConsumerWidget {
             ]),
           ),
 
-          if (resultsMode) ...[
+          if (settings.diets.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => context.push('/profile/preferences'),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryTint,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(children: [
+                    const Icon(Icons.restaurant_menu,
+                        size: 18, color: AppColors.primary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '${(settings.diets.toList()..sort()).join(', ')} · within ${settings.radiusKm.round()} km',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF065F46)),
+                      ),
+                    ),
+                    const Text('Edit',
+                        style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary)),
+                  ]),
+                ),
+              ),
+            ),
+
+          if (showList) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 12, 8),
               child: Row(children: [
@@ -155,11 +220,25 @@ class HomeScreen extends ConsumerWidget {
               ]),
             ),
             if (stores.isEmpty)
-              const Padding(
-                padding: EdgeInsets.only(top: 60),
-                child: Center(
-                    child: Text('No stores found',
-                        style: TextStyle(color: AppColors.textSecondary))),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(32, 48, 32, 0),
+                child: Column(children: [
+                  const Icon(Icons.search_off,
+                      size: 48, color: AppColors.textSecondary),
+                  const SizedBox(height: 12),
+                  const Text('No stores found',
+                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Try a bigger search radius (now ${settings.radiusKm.round()} km) or fewer dietary filters.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppColors.textSecondary),
+                  ),
+                  TextButton(
+                    onPressed: () => context.push('/profile/preferences'),
+                    child: const Text('Edit food preferences'),
+                  ),
+                ]),
               )
             else
               for (final s in stores)
