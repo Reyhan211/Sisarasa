@@ -152,6 +152,45 @@ class SwitchSettingTile extends StatelessWidget {
   }
 }
 
+/// Kartu peringatan: nomor HP belum diisi / belum diverifikasi.
+class PhoneNoticeCard extends StatelessWidget {
+  final bool unverified;
+  final VoidCallback onTap;
+  const PhoneNoticeCard({super.key, required this.unverified, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFFFFF7ED),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Color(0xFFFED7AA)),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(children: [
+            const IconBadge(Icons.phone_iphone, color: AppColors.accent),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(unverified ? 'Verify your phone number' : 'Add your phone number',
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                const SizedBox(height: 2),
+                const Text('A verified phone number is required to place orders.',
+                    style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+              ]),
+            ),
+            const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
 /// Kerangka halaman turunan: AppBar + isi yang bisa di-scroll.
 class SubPage extends StatelessWidget {
   final String title;
