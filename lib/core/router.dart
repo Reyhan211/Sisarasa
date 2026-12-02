@@ -16,15 +16,18 @@ final router = GoRouter(
     GoRoute(path: '/login', builder: (c, s) => const LoginScreen()),
     StatefulShellRoute.indexedStack(
       builder: (c, s, shell) => MainShell(shell: shell),
-      branches: [
+            branches: [
         StatefulShellBranch(routes: [
           GoRoute(path: '/home', builder: (c, s) => const HomeScreen()),
         ]),
         StatefulShellBranch(routes: [
-          GoRoute(path: '/favorites', builder: (c, s) => const FavoritesScreen()),
+          GoRoute(path: '/map', builder: (c, s) => const MapScreen()),
         ]),
         StatefulShellBranch(routes: [
           GoRoute(path: '/orders', builder: (c, s) => const OrdersScreen()),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(path: '/favorites', builder: (c, s) => const FavoritesScreen()),
         ]),
         StatefulShellBranch(routes: [
           GoRoute(path: '/profile', builder: (c, s) => const ProfileScreen()),
