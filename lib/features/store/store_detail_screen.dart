@@ -68,7 +68,7 @@ class _StoreDetailScreenState extends ConsumerState<StoreDetailScreen> {
             const SizedBox(height: 6),
             Row(children: [
               const Icon(Icons.star_rounded, color: AppColors.accent, size: 20),
-              Text(' ${store.rating} (${store.reviewCount} ulasan)  ·  ${store.distanceKm} km',
+              Text(' ${store.rating} (${store.reviewCount} reviews)  ·  ${store.distanceKm} km',
                   style: const TextStyle(color: AppColors.textSecondary)),
             ]),
             const SizedBox(height: 6),
@@ -80,13 +80,13 @@ class _StoreDetailScreenState extends ConsumerState<StoreDetailScreen> {
                       style: const TextStyle(color: AppColors.textSecondary))),
             ]),
             const SizedBox(height: 24),
-            const Text('Pilih paket',
+            const Text('Choose a package',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),
             for (var i = 0; i < store.packages.length; i++)
               _packageTile(i, store.packages[i]),
             const SizedBox(height: 16),
-            const Text('Ulasan',
+            const Text('Reviews',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),
             for (final r in store.reviews)
@@ -129,11 +129,21 @@ class _StoreDetailScreenState extends ConsumerState<StoreDetailScreen> {
               child: ElevatedButton(
                 onPressed: pkg.stock == 0
                     ? null
-                    : () => context.push(
-                        '/checkout/${store.id}/${pkg.id}?qty=$qty'),
+                    : () {
+                        ref.read(cartProvider.notifier).add(store, pkg, qty);
+                        final messenger = ScaffoldMessenger.of(context);
+                        messenger.hideCurrentSnackBar();
+                        messenger.showSnackBar(SnackBar(
+                          content: Text('${pkg.name} added to cart'),
+                          action: SnackBarAction(
+                            label: 'View cart',
+                            onPressed: () => context.push('/cart'),
+                          ),
+                        ));
+                      },
                 child: Text(pkg.stock == 0
-                    ? 'Habis'
-                    : 'Pesan ${rupiah(pkg.promoPrice * qty)}'),
+                    ? 'Sold out'
+                    : 'Add to Cart  •  ${rupiah(pkg.promoPrice * qty)}'),
               ),
             ),
           ]),
@@ -165,7 +175,7 @@ class _StoreDetailScreenState extends ConsumerState<StoreDetailScreen> {
             Expanded(
                 child: Text(pkg.name,
                     style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))),
-            Text(pkg.stock == 0 ? 'Habis' : 'Sisa ${pkg.stock}',
+            Text(pkg.stock == 0 ? 'Sold out' : '${pkg.stock} left',
                 style: TextStyle(
                     color: pkg.stock == 0 ? AppColors.error : AppColors.accent,
                     fontWeight: FontWeight.w700)),
@@ -173,7 +183,7 @@ class _StoreDetailScreenState extends ConsumerState<StoreDetailScreen> {
           const SizedBox(height: 4),
           Text(pkg.contents, style: const TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 4),
-          Text('Ambil ${pkg.pickupLabel}',
+          Text('Pickup ${pkg.pickupLabel}',
               style: const TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 8),
           Row(children: [
