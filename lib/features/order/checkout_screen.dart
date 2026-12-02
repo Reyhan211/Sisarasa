@@ -7,7 +7,9 @@ import '../../core/utils.dart';
 import '../../data/models.dart';
 import '../../providers.dart';
 import '../cart/cart_item_tile.dart';
+import '../auth/otp_screen.dart';
 import '../profile/profile_state.dart';
+import '../profile/profile_widgets.dart';
 
 class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({super.key});
@@ -57,7 +59,26 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     });
   }
 
+  void _fixPhone(UserProfile profile) {
+    if (profile.phone.isNotEmpty) {
+      context.push('/verify-phone', extra: VerifyArgs.phone(phone: profile.phone));
+    } else {
+      context.push('/profile/edit');
+    }
+  }
+
   Future<void> _confirm(List<CartItem> items) async {
+    if (!ref.read(profileProvider).canOrder) return;
+    final now = DateTime.now();
+    if (items.any((c) => c.store.isVendorStore)) {
+      showSnack(context, 'You cannot order from your own store.');
+      return;
+    }
+    if (items.any((c) => !c.package.orderable(now))) {
+      showSnack(context,
+          'Some items are no longer available (sold out or pickup time ended). Please update your cart.');
+      return;
+    }
     final orders = ref.read(ordersProvider.notifier);
     final stores = ref.read(storesProvider.notifier);
     final cart = ref.read(cartProvider.notifier);
@@ -83,6 +104,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Widget build(BuildContext context) {
     final items = ref.watch(cartProvider);
     final subtotal = ref.watch(cartSubtotalProvider);
+    final profile = ref.watch(profileProvider);
+    final phoneReady = profile.canOrder;
 
     if (items.isEmpty && !loading) {
       return Scaffold(
@@ -106,6 +129,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Checkout')),
       body: ListView(padding: const EdgeInsets.all(20), children: [
+        if (!phoneReady) ...[
+          PhoneNoticeCard(
+              unverified: profile.phone.isNotEmpty,
+              onTap: () => _fixPhone(profile)),
+          const SizedBox(height: 16),
+        ],
         _Card(
           title: 'Pickup information',
           child: Column(children: [
@@ -238,14 +267,26 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: ElevatedButton(
-            onPressed: loading ? null : () => _confirm(items),
+            onPressed: loading
+                ? null
+                : () {
+                    if (phoneReady) {
+                      _confirm(items);
+                    } else {
+                      _fixPhone(profile);
+                    }
+                  },
             child: loading
                 ? const SizedBox(
                     width: 22,
                     height: 22,
                     child: CircularProgressIndicator(
                         strokeWidth: 2.5, color: Colors.white))
-                : const Text('Confirm Order'),
+                : Text(phoneReady
+                    ? 'Confirm Order'
+                    : profile.phone.isEmpty
+                        ? 'Add phone number to order'
+                        : 'Verify phone number'),
           ),
         ),
       ),
