@@ -7,6 +7,7 @@ import '../../core/utils.dart';
 import '../../data/models.dart';
 import '../../providers.dart';
 import '../cart/cart_item_tile.dart';
+import '../profile/profile_state.dart';
 
 class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({super.key});
@@ -20,7 +21,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   static const serviceFee = 1000;
 
   final _couponCtrl = TextEditingController();
-  String method = 'GoPay';
+  late String method = ref.read(settingsProvider).defaultPayment;
   String? appliedCode;
   String? couponError;
   bool loading = false;
