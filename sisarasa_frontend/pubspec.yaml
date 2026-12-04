@@ -91,6 +91,7 @@ flutter:
 
   assets:
     - assets/images/stores/
+    - assets/images/packages/
 
   fonts:
     - family: PlusJakartaSans
