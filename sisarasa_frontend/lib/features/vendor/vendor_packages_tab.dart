@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +5,7 @@ import '../../core/theme.dart';
 import '../../core/utils.dart';
 import '../../data/models.dart';
 import '../../providers.dart';
-import '../../core/store_photo.dart' show isLocalPhotoPath;
+import '../../core/store_photo.dart' show PackagePhoto;
 import '../profile/profile_widgets.dart';
 import 'vendor_state.dart';
 
@@ -90,18 +88,13 @@ class VendorPackagesTab extends ConsumerWidget {
           decoration: cardDecoration(),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (p.photo != null && isLocalPhotoPath(p.photo!))
-                Padding(
-                  padding: const EdgeInsets.only(right: 12, top: 2),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: Image.file(File(p.photo!),
-                        width: 56,
-                        height: 56,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const SizedBox(width: 56, height: 56)),
-                  ),
-                ),
+              PackagePhoto(
+                package: p,
+                height: 56,
+                width: 56,
+                radius: 10,
+                padding: const EdgeInsets.only(right: 12, top: 2),
+              ),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(p.name,
