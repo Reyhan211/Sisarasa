@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -358,18 +356,12 @@ class _StoreDetailScreenState extends ConsumerState<StoreDetailScreen> {
               width: active ? 1.5 : 1),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (pkg.photo != null && isLocalPhotoPath(pkg.photo!))
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.file(File(pkg.photo!),
-                    height: 120,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-              ),
-            ),
+          PackagePhoto(
+            package: pkg,
+            height: 120,
+            width: double.infinity,
+            padding: const EdgeInsets.only(bottom: 10),
+          ),
           Row(children: [
             Expanded(
                 child: Text(pkg.name,
