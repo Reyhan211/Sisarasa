@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/api.dart';
 import '../../core/theme.dart';
-import '../profile/profile_state.dart';
 import '../profile/profile_widgets.dart';
 import 'auth_state.dart';
 import 'auth_widgets.dart';
+import 'otp_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -33,15 +34,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     FocusScope.of(context).unfocus();
     setState(() => _loading = true);
 
-    // TODO: sambungkan ke API login (Laravel Sanctum); simpan token bila _remember true.
-    await Future<void>.delayed(const Duration(milliseconds: 700));
-    if (!mounted) return;
-
-    final profile = ref.read(profileProvider);
-    ref.read(profileProvider.notifier).save(profile.copyWith(email: _email.text.trim()));
-    setState(() => _loading = false);
-    ref.read(authProvider.notifier).signIn();
-    context.go('/home');
+    final email = _email.text.trim();
+    try {
+      await loginAccount(ref,
+          email: email, password: _password.text, remember: _remember);
+      if (!mounted) return;
+      setState(() => _loading = false);
+      context.go('/home');
+    } on EmailUnverifiedException catch (e) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      showSnack(context, 'Please verify your email first.');
+      context.go('/verify',
+          extra: VerifyArgs.email(name: '', email: e.email, demoCode: e.demoCode));
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      showSnack(context, e.message);
+    }
   }
 
   @override
@@ -93,7 +103,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             ),
             TextButton(
-              onPressed: () => showSnack(context, 'Password reset is coming soon'),
+              onPressed: () => context.push('/forgot-password', extra: _email.text.trim()),
               child: const Text('Forgot password?',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
             ),
