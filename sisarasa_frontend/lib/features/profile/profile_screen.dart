@@ -189,6 +189,12 @@ class ProfileScreen extends ConsumerWidget {
                 onTap: () => context.push('/profile/edit'),
               ),
               SettingsTile(
+                icon: Icons.lock_outline,
+                color: const Color(0xFF0891B2),
+                title: 'Change password',
+                onTap: () => context.push('/profile/password'),
+              ),
+              SettingsTile(
                 icon: Icons.location_on_outlined,
                 color: const Color(0xFF2563EB),
                 title: 'Saved addresses',
