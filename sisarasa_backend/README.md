@@ -1,52 +1,51 @@
-# SisaRasa — Backend REST API (Laravel + Laragon)
+# SisaRasa API — Backend REST API (Laravel)
 
-Backend untuk aplikasi Flutter **SisaRasa** (marketplace makanan sisa). Dibuat dengan membaca kode di
-`lib/` aplikasi Anda, jadi nama field, aturan bisnis, dan alurnya mengikuti yang sudah ada di frontend:
-keranjang → checkout → pesanan (`paid / completed / expired / cancelled`), pembatalan 10 menit,
-paket harian, verifikasi penjual (KTP/NIB), pendapatan (potongan platform 10%), penarikan minimal Rp 50.000, dll.
+Backend untuk aplikasi Flutter **SisaRasa** (marketplace makanan sisa), repo pasangan: `sisarasa`.
+Fitur: autentikasi (Sanctum) dengan verifikasi kode OTP, profil, pengaturan, alamat, katalog toko,
+checkout dan pesanan, ulasan, serta pendaftaran dan dashboard penjual.
 
-Isi zip ini adalah **file tambahan** untuk proyek Laravel baru (bukan seluruh folder Laravel):
-`app/`, `config/sisarasa.php`, `database/migrations/` (17 file), `database/seeders/`, `routes/`, `bootstrap/app.php`.
+**Kebutuhan:** PHP 8.2+, Composer, **MySQL/MariaDB** (bukan SQLite: pencarian jarak dan filter diet
+memakai fungsi SQL MySQL). Di Windows paling mudah memakai [Laragon](https://laragon.org).
 
-**Kebutuhan:** Laragon (PHP 8.2+ dan **MySQL/MariaDB**), Composer, Laravel 11 atau 12.
-> Pakai MySQL/MariaDB, bukan SQLite: pencarian jarak (Haversine) dan filter diet memakai fungsi SQL MySQL.
+## 1. Menjalankan (setelah clone)
 
----
+```bash
+git clone https://github.com/USERNAME/sisarasa-api.git
+cd sisarasa-api
 
-## 1. Pasang di Laragon
+composer install
+cp .env.example .env          # Windows CMD: copy .env.example .env
+php artisan key:generate
+```
 
-1. Jalankan Laragon → **Start All** (Apache/Nginx + MySQL).
-2. Buat proyek: klik kanan Laragon → **Quick app → Laravel** → beri nama `sisarasa-api`.
-   Hasilnya `C:\laragon\www\sisarasa-api` dan alamat `http://sisarasa-api.test`.
-   (Atau di Terminal Laragon: `composer create-project laravel/laravel sisarasa-api`.)
-3. Buat database kosong bernama `sisarasa` (HeidiSQL di Laragon, atau `mysql -u root -e "CREATE DATABASE sisarasa CHARACTER SET utf8mb4"`).
-4. Buka Terminal Laragon di folder proyek, pasang Sanctum + file `routes/api.php`:
+1. Nyalakan MySQL (Laragon: **Start All**) dan buat database kosong:
    ```bash
-   php artisan install:api
+   mysql -u root -e "CREATE DATABASE sisarasa CHARACTER SET utf8mb4"
    ```
-   Jika diminta menjalankan migrasi, jawab **no** (kita migrasi nanti).
-5. **Salin isi zip ini ke dalam proyek**, timpa file yang sudah ada (`app/Models/User.php`, `bootstrap/app.php`, `routes/api.php`, `routes/console.php`, `app/Http/Controllers/Controller.php`).
-6. Buka `.env` dan terapkan isi `.env.additions.example` (database, `APP_URL`, `APP_TIMEZONE=Asia/Jakarta`, dll).
-7. Jalankan:
+   (atau lewat HeidiSQL/phpMyAdmin). Sesuaikan `DB_USERNAME` / `DB_PASSWORD` di `.env` bila perlu.
+2. Buat tabel dan isi data awal:
    ```bash
-   php artisan storage:link
    php artisan migrate --seed
+   php artisan storage:link
    ```
-   `--seed` mengisi kategori, kupon `SISA10` & `HEMAT5K`, 8 toko contoh (sama dengan `mock_data.dart`),
-   akun admin, dan akun demo `user@email.com` / `Password123` (HP sudah terverifikasi, hanya saat `APP_ENV=local`).
-8. Scheduler (membuat pesanan otomatis *expired* dan mereset stok paket harian). Biarkan terbuka di terminal terpisah:
+   Seeder mengisi kategori, kupon `SISA10` dan `HEMAT5K`, 8 toko contoh, akun admin, dan akun demo
+   `user@email.com` / `Password123` (hanya saat `APP_ENV=local`).
+3. Jalankan server supaya bisa diakses emulator/HP:
+   ```bash
+   php artisan serve --host=0.0.0.0 --port=8000
+   ```
+4. Tes: buka `http://127.0.0.1:8000/api/ping` -> `{"app":"SisaRasa","status":"ok",...}`.
+5. (Opsional) Scheduler untuk pesanan otomatis *expired* dan reset stok paket harian, di terminal terpisah:
    ```bash
    php artisan schedule:work
    ```
-9. Tes: buka `http://sisarasa-api.test/api/ping` → `{"app":"SisaRasa","status":"ok",...}`
 
-### Mengulang dari awal
-```bash
-php artisan migrate:fresh --seed
-```
+Mengulang dari awal: `php artisan migrate:fresh --seed`.
+
+Kode OTP: dengan `OTP_SHOW_DEMO_CODE=true` kode ikut di respons API dan tampil di layar app.
+Email dikirim ke `storage/logs/laravel.log` (`MAIL_MAILER=log`).
 
 ---
-
 ## 2. Menyambungkan dari Flutter
 
 - Base URL: `http://sisarasa-api.test/api/v1` (di browser/PC).
@@ -87,7 +86,8 @@ Parameter `GET stores`: `q`, `categories[]`, `section` (`nearby|ending_soon|best
 (`nearest|biggest_discount|top_rated|lowest_price`), `max_price`, `min_rating`, `max_distance`, `only_available`,
 `lat`+`lng` (server menghitung `distance_km`), `diets[]`, `apply_preferences=1` (pakai radius & diet dari pengaturan), `per_page`.
 
-**Profil** — `GET/PUT profile` · `POST profile/phone/send-code` · `POST profile/phone/verify` · `GET profile/export` · `DELETE profile`
+**Lupa password** — `POST auth/password/forgot` (email) · `POST auth/password/reset` (email, code, password, password_confirmation)
+**Profil** — `GET/PUT profile` · `PUT profile/password` (current_password, password, password_confirmation) · `POST profile/phone/send-code` · `POST profile/phone/verify` · `GET profile/export` · `DELETE profile`
 **Pengaturan** — `GET/PUT settings` · `GET/POST addresses` · `DELETE addresses/{id}` · `PUT addresses/{id}/default`
 **Favorit** — `GET favorites` · `POST favorites/{store}/toggle` · `DELETE favorites/{store}`
 **Pesanan** — `POST checkout/quote` · `POST coupons/validate` · `POST checkout` · `GET orders` · `GET orders/{id}` ·
