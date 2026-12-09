@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../data/sections.dart';
 import '../features/auth/auth_state.dart';
+import '../features/auth/forgot_password_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/otp_screen.dart';
 import '../features/auth/register_screen.dart';
@@ -33,6 +34,7 @@ import '../features/order/order_detail_screen.dart';
 import '../features/order/orders_screen.dart';
 import '../features/profile/about_screen.dart';
 import '../features/profile/addresses_screen.dart';
+import '../features/profile/change_password_screen.dart';
 import '../features/profile/edit_profile_screen.dart';
 import '../features/profile/food_preferences_screen.dart';
 import '../features/profile/help_screen.dart';
@@ -60,6 +62,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         loc == '/login' ||
         loc == '/register' ||
         loc == '/verify' ||
+        loc == '/forgot-password' ||
         loc.startsWith('/legal/');
     if (!loggedIn && !isPublic) return '/login';
     if (loggedIn && (loc == '/login' || loc == '/register')) return '/home';
@@ -80,6 +83,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     GoRoute(path: '/onboarding', builder: (c, s) => const OnboardingScreen()),
     GoRoute(path: '/login', builder: (c, s) => const LoginScreen()),
     GoRoute(path: '/register', builder: (c, s) => const RegisterScreen()),
+    GoRoute(
+      path: '/forgot-password',
+      builder: (c, s) =>
+          ForgotPasswordScreen(initialEmail: s.extra is String ? s.extra as String : ''),
+    ),
     GoRoute(
       path: '/verify',
       builder: (c, s) {
@@ -131,6 +139,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       },
     ),
     GoRoute(path: '/profile/edit', builder: (c, s) => const EditProfileScreen()),
+    GoRoute(
+        path: '/profile/password',
+        builder: (c, s) => const ChangePasswordScreen()),
     GoRoute(
         path: '/profile/notifications',
         builder: (c, s) => const NotificationSettingsScreen()),
